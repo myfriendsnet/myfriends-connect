@@ -7,7 +7,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 import { useI18n } from "@/lib/i18n";
 import { useSession } from "@/hooks/use-session";
 
@@ -58,11 +57,14 @@ function AuthPage() {
     if (!data.session) toast.success(t("auth.checkEmail"));
   };
 
+  // Вход через Google — стандартный OAuth Supabase (раньше шёл через посредника Lovable, вне Lovable он не работает).
+  // Нужно один раз включить Google в Supabase: Authentication → Sign In / Providers → Google (см. VERCEL_DEPLOY.md).
   const google = async () => {
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin + "/auth",
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin + "/auth" },
     });
-    if (result.error) toast.error(String(result.error));
+    if (error) toast.error(error.message);
   };
 
   return (
