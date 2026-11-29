@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Ban, CalendarClock, RefreshCw, RotateCcw, Search, ShieldOff, Smartphone, Trash2 } from "lucide-react";
+import { Ban, CalendarClock, Monitor, RefreshCw, RotateCcw, Search, ShieldOff, Smartphone, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -199,9 +199,19 @@ export function DevicesPanel() {
                 <TableRow key={d.id}>
                   <TableCell>
                     <div className="flex items-start gap-2">
-                      <Smartphone className="mt-0.5 h-4 w-4 text-muted-foreground" />
+                      {d.platform === "windows" ? (
+                        <Monitor className="mt-0.5 h-4 w-4 text-muted-foreground" />
+                      ) : (
+                        <Smartphone className="mt-0.5 h-4 w-4 text-muted-foreground" />
+                      )}
                       <div>
-                        <p className="text-sm font-semibold">{d.device_model ?? "Android"}</p>
+                        <p className="text-sm font-semibold">
+                          {d.device_model ?? (d.platform === "windows" ? "Windows" : "Android")}
+                          <span className="ml-2 text-xs font-normal text-muted-foreground">
+                            {d.platform === "windows" ? "Windows" : "Android"}
+                            {d.os_version ? ` · ${d.os_version}` : ""}
+                          </span>
+                        </p>
                         <p className="font-mono text-xs text-muted-foreground" title={d.device_id}>
                           {d.device_id}
                         </p>

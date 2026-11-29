@@ -197,6 +197,8 @@ export async function registerDevice(admin: Db, body: unknown): Promise<Result> 
   if (verdict === "unavailable") return fail(500, "server_error", { reason: "signature_check_unavailable" });
   const keyVerified = true; // дошли сюда — подпись проверена и верна
 
+  // Платформа клиента: приложение Android или Windows (по умолчанию android — старые клиенты поле не шлют).
+  const platform = b.platform === "windows" ? "windows" : "android";
   const deviceModel = cleanText(b.model, 64);
   const osVersion = cleanText(b.os, 32);
   const acceptedVersion = cleanText(b.license_version, 16);
@@ -231,6 +233,7 @@ export async function registerDevice(admin: Db, body: unknown): Promise<Result> 
     const patch: Record<string, unknown> = {
       public_key: publicKey,
       app_version: appVersion,
+      platform,
       last_seen_at: nowIso,
       key_verified: keyVerified,
       registration_count: row.registration_count + (keyChanged ? 1 : 0),
@@ -257,6 +260,7 @@ export async function registerDevice(admin: Db, body: unknown): Promise<Result> 
       serial,
       public_key: publicKey,
       app_version: appVersion,
+      platform,
       device_model: deviceModel,
       os_version: osVersion,
       key_verified: keyVerified,
